@@ -5,11 +5,15 @@ Site da TideCode Tech Solutions (www.tidecode.com.br). Next.js 16 + Postgres (Dr
 ## Rodar localmente
 
 ```bash
-cp .env.example .env   # preencha DATABASE_URL
+cp .env.example .env   # cole a URL real do Neon em DATABASE_URL
 npm install
 npm run db:push        # cria a tabela "leads"
 npm run dev
 ```
+
+> **Onde pegar a URL do Neon:** painel do Neon → seu projeto → **Connect** → copie a *connection string*
+> (ou, com a Vercel CLI: `vercel link` e depois `vercel env pull .env`).
+> Se o `db:push` parar em "Pulling schema..." sem mensagem, a URL do `.env` está errada.
 
 ## Onde editar
 
