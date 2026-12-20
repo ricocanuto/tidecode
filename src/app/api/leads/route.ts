@@ -1,8 +1,33 @@
 import { NextResponse } from "next/server";
+import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { leads } from "@/db/schema";
 
 export const runtime = "nodejs";
+
+// Garante que a tabela exista (mesma estrutura de src/db/schema.ts). Roda uma vez por instância.
+let leadsTableReady: Promise<unknown> | null = null;
+
+function ensureLeadsTable() {
+  leadsTableReady ??= getDb()
+    .execute(sql`
+      create table if not exists leads (
+        id serial primary key,
+        name varchar(120) not null,
+        email varchar(254) not null,
+        phone varchar(40),
+        service varchar(100),
+        message text not null,
+        source varchar(80) not null default 'website',
+        created_at timestamp with time zone not null default now()
+      )
+    `)
+    .catch((error) => {
+      leadsTableReady = null;
+      throw error;
+    });
+  return leadsTableReady;
+}
 
 function readString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -129,6 +154,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    await ensureLeadsTable();
     await getDb().insert(leads).values({
       name,
       email,
